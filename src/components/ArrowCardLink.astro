@@ -6,7 +6,8 @@ type Props = {
 }
 
 const { entry } = Astro.props;
-const details = [entry.data.platform, entry.data.access].filter(Boolean).join(" · ");
+const { platform, pricing, openSource } = entry.data;
+const details = [platform, pricing, openSource && "Open source"].filter(Boolean).join(" · ");
 ---
 
 <a href={entry.data.link} target="_blank" data-umami-event="product-click" data-umami-event-product={entry.data.title} data-umami-event-url={entry.data.link} class="relative group flex py-3 px-4 pr-10 rounded-lg border border-black/15 dark:border-white/20 text-stone-600 dark:text-stone-300 hover:bg-black/5 dark:hover:bg-white/5 hover:text-black dark:hover:text-white transition-colors duration-300 ease-in-out">

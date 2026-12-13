@@ -59,6 +59,16 @@ Replace npm with your package manager of choice. `npm`, `pnpm`, `yarn`, `bun`, e
 | `npm run lint`            | Run ESLint                                       |
 | `npm run lint:fix`        | Auto-fix ESLint issues                           |
 
+## Updating the portfolio
+
+Add each product under `src/content/products/` with a title, description, public link, date and status. Use `YYYY-MM` for a release month or `YYYY-MM-DD` for a known release date. Set `draft: true` to hide a product from every listing and the feed.
+
+- `status` accepts `Live`, `Paused` or `Archived`. Only live products appear on the homepage and in RSS.
+- `featured` sets an optional homepage position, starting at 1. Newest live products fill any remaining slots. The Products page stays in date order.
+- Cards show `platform`, `pricing` (Free or Paid) and an open-source label when `openSource` is true.
+
+In each annual log, write months in chronological order using headings such as `## December 2026`. The homepage shows the latest three months across published logs, newest first. Use `draft: true` to keep an unpublished log out of the site and feed.
+
 ## Analytics
 
 Umami tracking for imknight.dev uses [stat.visualdevstudio.com](https://stat.visualdevstudio.com) and website ID `d0edb842-6940-4488-976c-618337be049e`. Open that website in Umami to view traffic and events.
@@ -68,7 +78,8 @@ The shared head loads the tracker once. Umami records page views and referral in
 | Event | Action | Properties |
 | --- | --- | --- |
 | `product-click` | Open a product card from the homepage or Products page | `product`, `url` |
-| `contact-click` | Open an X, Bluesky, or VisualDev Studio link under Let's Connect | `channel`, `url` |
+| `contact-click` | Open GitHub, X, Bluesky or VisualDev Studio under Let's Connect | `channel`, `url` |
+| `contact-click` | Select Email under Let's Connect | `channel` only, with no email address in the event properties |
 
 Click events measure link openings, not completed contacts or conversions. Blocked tracking and unavailable data are not zero traffic. Dashboard receipt must be checked after deployment; local checks intercept requests to avoid adding test traffic.
 

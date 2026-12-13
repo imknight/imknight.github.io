@@ -1,17 +1,18 @@
 ---
-import { getCollection } from "astro:content";
 import Container from "@components/Container.astro";
 import PageLayout from "@layouts/PageLayout.astro";
 import ArrowCardLink from "@components/ArrowCardLink.astro";
 import Link from "@components/Link.astro";
 import { SITE, HOME, SOCIALS } from "@consts";
 import { getProducts } from "@lib/products";
+import { getPublishedLogs } from "@lib/logs";
 
-const products = (await getProducts("Live")).slice(0, SITE.NUM_PRODUCTS_ON_HOMEPAGE);
+const products = (await getProducts("Live"))
+  .sort((a, b) => (a.data.featured ?? Number.MAX_SAFE_INTEGER) - (b.data.featured ?? Number.MAX_SAFE_INTEGER))
+  .slice(0, SITE.NUM_PRODUCTS_ON_HOMEPAGE);
 
 // Annual logs use one level-two heading per month, in chronological order.
-const latestMonths = (await getCollection("logs", ({ data }) => !data.draft))
-  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+const latestMonths = (await getPublishedLogs())
   .flatMap(({ rendered }) => rendered?.html.split(/<h2\b[^>]*>/).slice(1).reverse() ?? [])
   .slice(0, SITE.NUM_POSTS_ON_HOMEPAGE)
   .map((section) => {
@@ -85,20 +86,23 @@ const latestMonths = (await getCollection("logs", ({ data }) => !data.draft))
           <p>If you’ve tried one of my tools, I’d love to hear how you use it.</p>
         </article>
         <ul class="flex flex-wrap gap-2">
-          {SOCIALS.map(SOCIAL => (
-            <li class="flex gap-x-2 text-nowrap">
-              <Link href={SOCIAL.HREF} external aria-label={`${SITE.NAME} on ${SOCIAL.NAME}`} data-umami-event="contact-click" data-umami-event-channel={SOCIAL.NAME} data-umami-event-url={SOCIAL.HREF}>
-                {SOCIAL.NAME}
-              </Link>
-              {"/"}
-            </li>
-          ))}
-          <li class="flex gap-x-2 text-nowrap">
-            <Link href="https://visualdevstudio.com" external data-umami-event="contact-click" data-umami-event-channel="VisualDev Studio" data-umami-event-url="https://visualdevstudio.com">
-              VisualDev Studio
-            </Link>
-            {"/"}
-          </li>
+          {SOCIALS.map(({ NAME, HREF }) => {
+            const email = HREF.startsWith("mailto:");
+            return (
+              <li class="flex gap-x-2 text-nowrap">
+                <Link
+                  href={HREF}
+                  external={!email}
+                  data-umami-event="contact-click"
+                  data-umami-event-channel={NAME}
+                  data-umami-event-url={email ? undefined : HREF}
+                >
+                  {NAME}
+                </Link>
+                <span aria-hidden="true">/</span>
+              </li>
+            );
+          })}
           <li>
             <Link href="https://buymeacoffee.com/imknight" external>Buy me a coffee</Link>
           </li>

@@ -10,13 +10,14 @@ export const SITE: Site = {
 };
 
 export const HOME: Metadata = {
-  TITLE: "My",
-  DESCRIPTION: "A Dev Log of the Maker Life.",
+  TITLE: "Mac and iPhone Apps, Laravel & Developer Tools",
+  DESCRIPTION:
+    "I’m Knight, a freelance developer and indie maker in Malaysia. Explore my Mac and iPhone apps, Laravel tools, and dev logs about building with AI agents.",
 };
 
 export const LOGS: Metadata = {
-  TITLE: "Logs",
-  DESCRIPTION: "What I have done.",
+  TITLE: "Dev Logs",
+  DESCRIPTION: "Follow Knight’s monthly notes on building and launching apps, developer tools and web projects.",
 };
 
 export const PRODUCTS: Metadata = {
@@ -28,11 +29,23 @@ export const PRODUCT_STATUSES = ["Live", "Paused", "Archived"] as const;
 
 export const SOCIALS: Socials = [
   {
+    NAME: "GitHub",
+    HREF: "https://github.com/imknight",
+  },
+  {
     NAME: "X",
     HREF: "https://x.com/imknight",
   },
   {
     NAME: "Bluesky",
-    HREF: "https://imknight.bsky.social",
+    HREF: "https://bsky.app/profile/imknight.bsky.social",
+  },
+  {
+    NAME: "Email",
+    HREF: `mailto:${SITE.EMAIL}`,
+  },
+  {
+    NAME: "VisualDev Studio",
+    HREF: "https://visualdevstudio.com",
   },
 ];
