@@ -32,7 +32,7 @@ export const SOCIALS: Socials = [
     HREF: "https://x.com/imknight",
   },
   {
-    NAME: "blueksy",
+    NAME: "Bluesky",
     HREF: "https://imknight.bsky.social",
   },
 ];

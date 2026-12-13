@@ -1,5 +1,5 @@
 ---
-import { getCollection, render } from "astro:content";
+import { getCollection } from "astro:content";
 import Container from "@components/Container.astro";
 import PageLayout from "@layouts/PageLayout.astro";
 import ArrowCardLink from "@components/ArrowCardLink.astro";
@@ -7,107 +7,82 @@ import Link from "@components/Link.astro";
 import { SITE, HOME, SOCIALS } from "@consts";
 import { getProducts } from "@lib/products";
 
-const logs = (await getCollection("logs"))
-  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
-  .slice(0,1);
-
-const log = await Promise.all(
-  logs.map(async (item) => {
-    const { Content } = await render(item);
-    return { ...item, Content };
-  })
-);
-
 const products = (await getProducts("Live")).slice(0, SITE.NUM_PRODUCTS_ON_HOMEPAGE);
+
+// Annual logs use one level-two heading per month, in chronological order.
+const latestMonths = (await getCollection("logs", ({ data }) => !data.draft))
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+  .flatMap(({ rendered }) => rendered?.html.split(/<h2\b[^>]*>/).slice(1).reverse() ?? [])
+  .slice(0, SITE.NUM_POSTS_ON_HOMEPAGE)
+  .map((section) => {
+    const [month, html] = section.split("</h2>");
+    return { month, html };
+  });
 ---
 
 <PageLayout title={HOME.TITLE} description={HOME.DESCRIPTION}>
   <Container>
-    <h4 class="animate font-semibold text-black dark:text-white">
-      Hi, I'm Knight <span class="text-xl">👋🏻</span>
-    </h4>
     <div class="space-y-16">
-      <section>
-        <article class="space-y-4">
-          <p class="animate">
-              I’m a freelance developer and independent product builder. I build web and native tools, explore practical uses for AI, and share what I learn along the way.
+      <section class="animate space-y-4">
+        <h1 class="font-semibold text-black dark:text-white">
+          Hi, I'm Knight <span class="text-xl">👋🏻</span>
+        </h1>
+        <article>
+          <p>
+            I’m a freelance developer and indie maker based in Malaysia. I build developer
+            tools, native apps for Mac and iPhone, and web apps with Laravel and Filament.
           </p>
-
-          <p class="animate">
-              ✨ 2021: Started <b>VisualDev Studio</b> — bringing ideas to life.<br>
-              🧱 2022: Built <b>Adalomatic</b>, earned my first internet $$$ from products.<br>
-              🧘‍♂️ 2023: Took a breather for my newborn.<br>
-              ⚡ 2024: Back at it — making, learning, and shipping AI tools.<br>
-              🎧 2025: Just vibing with code. Let’s see where it goes.<br>
-              🤖 2026: Building web and native products with AI as part of my everyday workflow.<br>
+          <p>
+            How far can one developer get with a team of AI agents? I’m finding out
+            one product at a time. I share what I ship, what sells, and what I’d do
+            differently next time.
           </p>
-
-             <p class="animate">
-                👉 <Link href="/products">Check out what I’m building</Link> &&nbsp
-               <Link href="https://buymeacoffee.com/imknight" aria-label="Buy Me a Coffee" external>
-                 Buy Me a Coffee
-               </Link>&nbsp
-               to support my work and keep me motivated.
-             </p>
         </article>
       </section>
 
       <section class="animate space-y-6">
-        <div class="flex flex-wrap gap-y-2 items-center justify-between">
-          <h5 class="font-semibold text-black dark:text-white">
-            Latest Dev Logs
-          </h5>
-          <Link href="/logs">
-            See all logs
-          </Link>
-        </div>
-        <ul class="flex flex-col space-y-4">
-          {log.map(entry => (
-            <li>
-              <div class="text-sm opacity-75">
-
-              </div>
-              <div class="font-semibold text-black dark:text-white">
-                {entry.data.title}
-              </div>
-              <div class="text-sm opacity-75">
-                {entry.data.description}
-              </div>
-              <article>
-                  <entry.Content />
-              </article>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <section class="animate space-y-6">
-        <div class="flex flex-wrap gap-y-2 items-center justify-between">
-          <h5 class="font-semibold text-black dark:text-white">
-            Recent products
-          </h5>
-          <Link href="/products">
-            See all products
-          </Link>
+        <div class="flex flex-wrap gap-2 items-center justify-between">
+          <h2 class="font-semibold text-black dark:text-white">Live Products</h2>
+          <Link href="/products/">Browse by status</Link>
         </div>
         <ul class="flex flex-col gap-4">
           {products.map(product => (
-            <li>
-              <ArrowCardLink entry={product} />
-            </li>
+            <li><ArrowCardLink entry={product} /></li>
           ))}
         </ul>
       </section>
 
+      {latestMonths.length > 0 && (
+        <section class="animate space-y-6">
+          <div class="flex flex-wrap gap-2 items-center justify-between">
+            <h2 class="font-semibold text-black dark:text-white">Latest Dev Logs</h2>
+            <Link href="/logs/">See all logs</Link>
+          </div>
+          {latestMonths.map(({ month, html }) => (
+            <div class="space-y-2">
+              <h3 class="text-sm font-semibold text-stone-600 dark:text-stone-300">{month}</h3>
+              <article set:html={html} />
+            </div>
+          ))}
+        </section>
+      )}
+
+      <section class="animate space-y-6">
+        <h2 class="font-semibold text-black dark:text-white">My Journey</h2>
+        <ol class="space-y-3 text-stone-700 dark:text-stone-300">
+          <li><time>2021</time> <span>✨ Started <b>VisualDev Studio</b>.</span></li>
+          <li><time>2022</time> <span>🧱 Earned my first product revenue with <b>Adalomatic</b>.</span></li>
+          <li><time>2023</time> <span>🧘‍♂️ Took a breather to spend time with my newborn.</span></li>
+          <li><time>2024</time> <span>⚡ Got back to building and shipping AI tools.</span></li>
+          <li><time>2025</time> <span>🎧 Started experimenting with vibe coding.</span></li>
+          <li><time>2026</time> <span>🚀 Shipped <b>BarPeek</b> for iPhone and made my first Mac app sale with <b>MailScope</b>.</span></li>
+        </ol>
+      </section>
+
       <section class="animate space-y-4">
-        <h5 class="font-semibold text-black dark:text-white">
-          Let's Connect
-        </h5>
+        <h2 class="font-semibold text-black dark:text-white">Let's Connect</h2>
         <article>
-          <p>
-            If you want to get in touch with me about something or just to say hi,
-            reach out on social media or send me an email.
-          </p>
+          <p>If you’ve tried one of my tools, I’d love to hear how you use it.</p>
         </article>
         <ul class="flex flex-wrap gap-2">
           {SOCIALS.map(SOCIAL => (
@@ -118,13 +93,30 @@ const products = (await getProducts("Live")).slice(0, SITE.NUM_PRODUCTS_ON_HOMEP
               {"/"}
             </li>
           ))}
-          <li class="line-clamp-1">
-              <Link href='https://visualdevstudio.com' external data-umami-event="contact-click" data-umami-event-channel="VisualDev Studio" data-umami-event-url="https://visualdevstudio.com">
-                visualdev studio
-              </Link>
+          <li class="flex gap-x-2 text-nowrap">
+            <Link href="https://visualdevstudio.com" external data-umami-event="contact-click" data-umami-event-channel="VisualDev Studio" data-umami-event-url="https://visualdevstudio.com">
+              VisualDev Studio
+            </Link>
+            {"/"}
+          </li>
+          <li>
+            <Link href="https://buymeacoffee.com/imknight" external>Buy me a coffee</Link>
           </li>
         </ul>
       </section>
     </div>
   </Container>
 </PageLayout>
+
+<style>
+  ol li {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 1rem;
+  }
+
+  time {
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+  }
+</style>
