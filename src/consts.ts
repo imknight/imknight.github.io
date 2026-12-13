@@ -21,9 +21,11 @@ export const LOGS: Metadata = {
 
 export const PRODUCTS: Metadata = {
   TITLE: "Products",
-  DESCRIPTION:
-    "A collection of my products, with links to repositories and demos.",
+  DESCRIPTION: "Explore my apps, browser extensions and developer tools.",
 };
+
+export const PRODUCT_STATUSES = ["Live", "Paused", "Archived"] as const;
+
 export const SOCIALS: Socials = [
   {
     NAME: "X",

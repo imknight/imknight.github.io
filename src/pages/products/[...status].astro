@@ -1,0 +1,61 @@
+---
+import type { InferGetStaticPropsType } from "astro";
+import PageLayout from "@layouts/PageLayout.astro";
+import Container from "@components/Container.astro";
+import ArrowCardLink from "@components/ArrowCardLink.astro";
+import { PRODUCTS, PRODUCT_STATUSES } from "@consts";
+import { getProducts } from "@lib/products";
+
+export async function getStaticPaths() {
+  const products = await getProducts();
+  const filters = PRODUCT_STATUSES.map((status) => ({
+    status,
+    slug: status === "Live" ? undefined : status.toLowerCase(),
+    count: products.filter((product) => product.data.status === status).length,
+  }));
+
+  return filters.map(({ status, slug }) => ({
+    params: { status: slug },
+    props: {
+      status,
+      filters,
+      products: products.filter((product) => product.data.status === status),
+    },
+  }));
+}
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+const { status, filters, products } = Astro.props;
+const title = status === "Live" ? PRODUCTS.TITLE : `${status} products`;
+---
+
+<PageLayout title={title} description={PRODUCTS.DESCRIPTION}>
+  <Container>
+    <div class="space-y-6">
+      <h1 class="font-semibold text-black dark:text-white">{PRODUCTS.TITLE}</h1>
+      <nav aria-label="Filter products by status" class="flex flex-wrap gap-x-5 border-b border-black/15 text-sm dark:border-white/20">
+        {filters.map((filter) => (
+          <a
+            href={filter.slug ? `/products/${filter.slug}/` : "/products/"}
+            aria-current={filter.status === status ? "page" : undefined}
+            class:list={[
+              "flex items-center gap-1.5 -mb-px border-b-2 py-3",
+              filter.status === status
+                ? "border-current font-semibold text-black dark:text-white"
+                : "border-transparent text-stone-600 hover:text-black dark:text-stone-400 dark:hover:text-white",
+            ]}
+          >
+            {filter.status}
+            <span class="text-xs font-normal tabular-nums">{filter.count}</span>
+          </a>
+        ))}
+      </nav>
+      <ul aria-label={`${status} products`} class="flex flex-col gap-4">
+        {products.map((product) => (
+          <li><ArrowCardLink entry={product} /></li>
+        ))}
+      </ul>
+      {products.length === 0 && <p>No {status.toLowerCase()} products right now.</p>}
+    </div>
+  </Container>
+</PageLayout>

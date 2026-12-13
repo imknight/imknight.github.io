@@ -1,6 +1,7 @@
 import rss from "@astrojs/rss";
 import { getCollection } from "astro:content";
 import { HOME } from "@consts";
+import { getProducts } from "@lib/products";
 
 type Context = {
   site: string;
@@ -9,7 +10,7 @@ type Context = {
 export async function GET(context: Context) {
   const logs = await getCollection("logs");
 
-  const products = await getCollection("products");
+  const products = await getProducts("Live");
 
   const items = [...logs, ...products].sort(
     (a, b) => new Date(b.data.date).valueOf() - new Date(a.data.date).valueOf()
@@ -23,7 +24,7 @@ export async function GET(context: Context) {
       title: item.data.title,
       description: item.data.description,
       pubDate: item.data.date,
-      link: `/${item.collection}/${item.id}/`,
+      link: item.collection === "products" ? item.data.link : `/logs/${item.id}/`,
     })),
   });
 }

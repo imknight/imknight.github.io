@@ -1,7 +1,8 @@
 ---
-title: "Vision GPT"
-description: "Your Browser's AI Screenshot Tool — Fully Private & BYOK."
+title: "VisionGPT"
+description: "Analyze screenshots of web pages with your own AI API key."
+platform: "Chrome"
 date: "August 2026"
 link: "https://visiongpthq.com/"
-status: "Live"
+status: "Archived"
 ---

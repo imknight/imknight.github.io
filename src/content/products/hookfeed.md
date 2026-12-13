@@ -1,7 +1,9 @@
 ---
 title: "HookFeed"
-description: "Your apps send events. HookFeed turns them into human insight"
-date: "Aug 2026"
-link: "https://hookfeed.com"
-status: "Paused"
+description: "Follow updates from your AI agents and scripts in one searchable inbox."
+platform: "macOS"
+access: "Open source"
+date: "October 2026"
+link: "https://hookfeed.app/"
+status: "Live"
 ---

@@ -6,23 +6,21 @@ type Props = {
 }
 
 const { entry } = Astro.props;
+const details = [entry.data.platform, entry.data.access].filter(Boolean).join(" · ");
 ---
 
-<a href={`${entry.data.link}`} target="_blank" data-umami-event="product-click" data-umami-event-product={entry.data.title} data-umami-event-url={entry.data.link} class="relative group flex flex-nowrap py-3 px-4 pr-10 rounded-lg border border-black/15 dark:border-white/20 hover:bg-black/5 dark:hover:bg-white/5 hover:text-black dark:hover:text-white transition-colors duration-300 ease-in-out">
-  <div class="flex flex-col flex-1 truncate">
-    <div class="font-semibold">
+<a href={entry.data.link} target="_blank" data-umami-event="product-click" data-umami-event-product={entry.data.title} data-umami-event-url={entry.data.link} class="relative group flex py-3 px-4 pr-10 rounded-lg border border-black/15 dark:border-white/20 text-stone-600 dark:text-stone-300 hover:bg-black/5 dark:hover:bg-white/5 hover:text-black dark:hover:text-white transition-colors duration-300 ease-in-out">
+  <div class="flex min-w-0 flex-1 flex-col gap-1">
+    <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1 font-semibold text-black dark:text-white">
       {entry.data.title}
-      {entry.data.status && (
-        <span class="ml-2 inline-block rounded border border-black/15 px-2 py-0.5 text-xs font-normal dark:border-white/20">
-          {entry.data.status}
-        </span>
-      )}
+      {details && <span class="text-xs font-normal text-stone-600 dark:text-stone-400">{details}</span>}
     </div>
     <div class="text-sm">
       {entry.data.description}
     </div>
   </div>
   <svg
+    aria-hidden="true"
     xmlns="http://www.w3.org/2000/svg"
     viewBox="0 0 24 24"
     class="absolute top-1/2 right-2 -translate-y-1/2 size-5 stroke-2 fill-none stroke-current">
