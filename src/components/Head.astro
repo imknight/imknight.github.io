@@ -90,7 +90,7 @@ const imageURL = new URL(image, canonicalURL);
         [
             ...(
                 e as TransitionBeforeSwapEvent
-            ).newDocument.head.querySelectorAll('link[as="font"]'),
+            ).newDocument.head.querySelectorAll("link[as='font']"),
         ].forEach((link) => link.remove()),
     );
 </script>
